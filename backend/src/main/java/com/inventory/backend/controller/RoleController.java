@@ -3,6 +3,7 @@ package com.inventory.backend.controller;
 import com.inventory.backend.entity.Role;
 import com.inventory.backend.service.RoleService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -16,7 +17,13 @@ public class RoleController {
     private final RoleService roleService;
 
     @GetMapping
-    public List<Role> getAll() { return roleService.findAll(); }
+    public Page<Role> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir) {
+        return roleService.findAll(page, size, sortBy, sortDir);
+    }
 
     @GetMapping("/{id}")
     public Role getById(@PathVariable Long id) { return roleService.findById(id); }

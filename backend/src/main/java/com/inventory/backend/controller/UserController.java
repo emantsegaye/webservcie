@@ -3,9 +3,11 @@ package com.inventory.backend.controller;
 import com.inventory.backend.entity.User;
 import com.inventory.backend.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
 
 
 @RestController
@@ -17,7 +19,13 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    public List<User> getAll() { return userService.findAll(); }
+    public Page<User> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir) {
+        return userService.findAll(page, size, sortBy, sortDir);
+    }
 
     @GetMapping("/{id}")
     public User getById(@PathVariable Long id) { return userService.findById(id); }
@@ -31,17 +39,15 @@ public class UserController {
     }
 
     @PatchMapping("/{id}/profile")
-    public ResponseEntity<?> updateProfile(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
+    public ResponseEntity<?> updateProfile(@PathVariable Long id, @RequestBody Map<String, String> body) {
         User updated = userService.updateProfile(id, body.get("name"), body.get("email"));
-        return ResponseEntity.ok(java.util.Map.of("id", updated.getId(), "name", updated.getName(), "email", updated.getEmail()));
+        return ResponseEntity.ok(Map.of("id", updated.getId(), "name", updated.getName(), "email", updated.getEmail()));
     }
 
     @PatchMapping("/{id}/change-password")
-    public ResponseEntity<?> changePassword(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
-        String current = body.get("currentPassword");
-        String newPass = body.get("newPassword");
-        userService.changePassword(id, current, newPass);
-        return ResponseEntity.ok(java.util.Map.of("message", "Password updated successfully"));
+    public ResponseEntity<?> changePassword(@PathVariable Long id, @RequestBody Map<String, String> body) {
+        userService.changePassword(id, body.get("currentPassword"), body.get("newPassword"));
+        return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
     }
 
     @DeleteMapping("/{id}")

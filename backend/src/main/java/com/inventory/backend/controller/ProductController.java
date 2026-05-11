@@ -4,6 +4,7 @@ import com.inventory.backend.entity.Product;
 import com.inventory.backend.service.ProductService;
 import com.inventory.backend.service.StockReportService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -18,7 +19,13 @@ public class ProductController {
     private final StockReportService stockReportService;
 
     @GetMapping
-    public List<Product> getAll() { return productService.findAll(); }
+    public Page<Product> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir) {
+        return productService.findAll(page, size, sortBy, sortDir);
+    }
 
     @GetMapping("/{id}")
     public Product getById(@PathVariable Long id) { return productService.findById(id); }

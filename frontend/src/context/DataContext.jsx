@@ -18,11 +18,16 @@ async function parseError(res) {
   }
 }
 
+// Helper: backend now returns Page<T>, extract the content array
+function extractContent(data) {
+  return Array.isArray(data) ? data : (data?.content ?? [])
+}
+
 const DataContext = createContext(null)
 
 export function DataProvider({ children }) {
 
-  // --- Categories (API-backed) ---
+  // --- Categories ---
   const [categories, setCategories] = useState([])
   const [categoriesLoading, setCategoriesLoading] = useState(false)
   const [categoriesError, setCategoriesError] = useState(null)
@@ -30,9 +35,9 @@ export function DataProvider({ children }) {
   const fetchCategories = useCallback(async () => {
     setCategoriesLoading(true); setCategoriesError(null)
     try {
-      const res = await fetch(`${API}/categories`)
+      const res = await fetch(`${API}/categories?size=1000`)
       if (!res.ok) throw new Error('Failed to fetch categories')
-      setCategories(await res.json())
+      setCategories(extractContent(await res.json()))
     } catch (err) { setCategoriesError(err.message) }
     finally { setCategoriesLoading(false) }
   }, [])
@@ -58,7 +63,7 @@ export function DataProvider({ children }) {
     setCategories(p => p.filter(c => c.id !== id))
   }
 
-  // --- Products (API-backed) ---
+  // --- Products ---
   const [products, setProducts] = useState([])
   const [productsLoading, setProductsLoading] = useState(false)
   const [productsError, setProductsError] = useState(null)
@@ -66,9 +71,9 @@ export function DataProvider({ children }) {
   const fetchProducts = useCallback(async () => {
     setProductsLoading(true); setProductsError(null)
     try {
-      const res = await fetch(`${API}/products`)
+      const res = await fetch(`${API}/products?size=1000`)
       if (!res.ok) throw new Error('Failed to fetch products')
-      setProducts(await res.json())
+      setProducts(extractContent(await res.json()))
     } catch (err) { setProductsError(err.message) }
     finally { setProductsLoading(false) }
   }, [])
@@ -94,7 +99,7 @@ export function DataProvider({ children }) {
     setProducts(p => p.filter(pr => pr.id !== id))
   }
 
-  // --- Suppliers (API-backed) ---
+  // --- Suppliers ---
   const [suppliers, setSuppliers] = useState([])
   const [suppliersLoading, setSuppliersLoading] = useState(false)
   const [suppliersError, setSuppliersError] = useState(null)
@@ -102,9 +107,9 @@ export function DataProvider({ children }) {
   const fetchSuppliers = useCallback(async () => {
     setSuppliersLoading(true); setSuppliersError(null)
     try {
-      const res = await fetch(`${API}/suppliers`)
+      const res = await fetch(`${API}/suppliers?size=1000`)
       if (!res.ok) throw new Error('Failed to fetch suppliers')
-      setSuppliers(await res.json())
+      setSuppliers(extractContent(await res.json()))
     } catch (err) { setSuppliersError(err.message) }
     finally { setSuppliersLoading(false) }
   }, [])
@@ -130,7 +135,7 @@ export function DataProvider({ children }) {
     setSuppliers(p => p.filter(s => s.id !== id))
   }
 
-  // --- Warehouses (API-backed) ---
+  // --- Warehouses ---
   const [warehouses, setWarehouses] = useState([])
   const [warehousesLoading, setWarehousesLoading] = useState(false)
   const [warehousesError, setWarehousesError] = useState(null)
@@ -138,9 +143,9 @@ export function DataProvider({ children }) {
   const fetchWarehouses = useCallback(async () => {
     setWarehousesLoading(true); setWarehousesError(null)
     try {
-      const res = await fetch(`${API}/warehouses`)
+      const res = await fetch(`${API}/warehouses?size=1000`)
       if (!res.ok) throw new Error('Failed to fetch warehouses')
-      setWarehouses(await res.json())
+      setWarehouses(extractContent(await res.json()))
     } catch (err) { setWarehousesError(err.message) }
     finally { setWarehousesLoading(false) }
   }, [])
@@ -166,7 +171,7 @@ export function DataProvider({ children }) {
     setWarehouses(p => p.filter(w => w.id !== id))
   }
 
-  // --- Purchases (API-backed) ---
+  // --- Purchases ---
   const [purchases, setPurchases] = useState([])
   const [purchasesLoading, setPurchasesLoading] = useState(false)
   const [purchasesError, setPurchasesError] = useState(null)
@@ -174,9 +179,9 @@ export function DataProvider({ children }) {
   const fetchPurchases = useCallback(async () => {
     setPurchasesLoading(true); setPurchasesError(null)
     try {
-      const res = await fetch(`${API}/purchases`)
+      const res = await fetch(`${API}/purchases?size=1000`)
       if (!res.ok) throw new Error('Failed to fetch purchases')
-      setPurchases(await res.json())
+      setPurchases(extractContent(await res.json()))
     } catch (err) { setPurchasesError(err.message) }
     finally { setPurchasesLoading(false) }
   }, [])
@@ -202,7 +207,7 @@ export function DataProvider({ children }) {
     setPurchases(p => p.filter(pr => pr.id !== id))
   }
 
-  // --- Customers (API-backed) ---
+  // --- Customers ---
   const [customers, setCustomers] = useState([])
   const [customersLoading, setCustomersLoading] = useState(false)
   const [customersError, setCustomersError] = useState(null)
@@ -210,9 +215,9 @@ export function DataProvider({ children }) {
   const fetchCustomers = useCallback(async () => {
     setCustomersLoading(true); setCustomersError(null)
     try {
-      const res = await fetch(`${API}/customers`)
+      const res = await fetch(`${API}/customers?size=1000`)
       if (!res.ok) throw new Error('Failed to fetch customers')
-      setCustomers(await res.json())
+      setCustomers(extractContent(await res.json()))
     } catch (err) { setCustomersError(err.message) }
     finally { setCustomersLoading(false) }
   }, [])
@@ -238,7 +243,7 @@ export function DataProvider({ children }) {
     setCustomers(p => p.filter(c => c.id !== id))
   }
 
-  // --- Sales (API-backed) ---
+  // --- Sales ---
   const [sales, setSales] = useState([])
   const [salesLoading, setSalesLoading] = useState(false)
   const [salesError, setSalesError] = useState(null)
@@ -246,9 +251,9 @@ export function DataProvider({ children }) {
   const fetchSales = useCallback(async () => {
     setSalesLoading(true); setSalesError(null)
     try {
-      const res = await fetch(`${API}/sales`)
+      const res = await fetch(`${API}/sales?size=1000`)
       if (!res.ok) throw new Error('Failed to fetch sales')
-      setSales(await res.json())
+      setSales(extractContent(await res.json()))
     } catch (err) { setSalesError(err.message) }
     finally { setSalesLoading(false) }
   }, [])
@@ -274,7 +279,7 @@ export function DataProvider({ children }) {
     setSales(p => p.filter(s => s.id !== id))
   }
 
-  // --- Roles (API-backed) ---
+  // --- Roles ---
   const [roles, setRoles] = useState([])
   const [rolesLoading, setRolesLoading] = useState(false)
   const [rolesError, setRolesError] = useState(null)
@@ -282,9 +287,9 @@ export function DataProvider({ children }) {
   const fetchRoles = useCallback(async () => {
     setRolesLoading(true); setRolesError(null)
     try {
-      const res = await fetch(`${API}/roles`)
+      const res = await fetch(`${API}/roles?size=1000`)
       if (!res.ok) throw new Error('Failed to fetch roles')
-      setRoles(await res.json())
+      setRoles(extractContent(await res.json()))
     } catch (err) { setRolesError(err.message) }
     finally { setRolesLoading(false) }
   }, [])
@@ -310,7 +315,7 @@ export function DataProvider({ children }) {
     setRoles(p => p.filter(r => r.id !== id))
   }
 
-  // --- Users (API-backed) ---
+  // --- Users ---
   const [users, setUsers] = useState([])
   const [usersLoading, setUsersLoading] = useState(false)
   const [usersError, setUsersError] = useState(null)
@@ -318,9 +323,9 @@ export function DataProvider({ children }) {
   const fetchUsers = useCallback(async () => {
     setUsersLoading(true); setUsersError(null)
     try {
-      const res = await fetch(`${API}/users`)
+      const res = await fetch(`${API}/users?size=1000`)
       if (!res.ok) throw new Error('Failed to fetch users')
-      setUsers(await res.json())
+      setUsers(extractContent(await res.json()))
     } catch (err) { setUsersError(err.message) }
     finally { setUsersLoading(false) }
   }, [])

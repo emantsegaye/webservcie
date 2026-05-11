@@ -3,6 +3,9 @@ package com.inventory.backend.service;
 import com.inventory.backend.entity.Supplier;
 import com.inventory.backend.repository.SupplierRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -12,7 +15,10 @@ public class SupplierService {
 
     private final SupplierRepository supplierRepository;
 
-    public List<Supplier> findAll() { return supplierRepository.findAll(); }
+    public Page<Supplier> findAll(int page, int size, String sortBy, String sortDir) {
+        Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+        return supplierRepository.findAll(PageRequest.of(page, size, sort));
+    }
 
     public Supplier findById(Long id) {
         return supplierRepository.findById(id)

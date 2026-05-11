@@ -3,6 +3,9 @@ package com.inventory.backend.service;
 import com.inventory.backend.entity.Warehouse;
 import com.inventory.backend.repository.WarehouseRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -12,7 +15,10 @@ public class WarehouseService {
 
     private final WarehouseRepository warehouseRepository;
 
-    public List<Warehouse> findAll() { return warehouseRepository.findAll(); }
+    public Page<Warehouse> findAll(int page, int size, String sortBy, String sortDir) {
+        Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+        return warehouseRepository.findAll(PageRequest.of(page, size, sort));
+    }
 
     public Warehouse findById(Long id) {
         return warehouseRepository.findById(id)

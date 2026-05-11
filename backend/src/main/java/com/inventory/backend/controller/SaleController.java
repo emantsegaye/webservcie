@@ -4,6 +4,7 @@ import com.inventory.backend.entity.Sale;
 import com.inventory.backend.service.SaleService;
 import com.inventory.backend.service.StockReportService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -19,10 +20,6 @@ public class SaleController {
     private final SaleService saleService;
     private final StockReportService stockReportService;
 
-    /**
-     * Returns a map of warehouseId -> availableQty for the given product.
-     * Only warehouses with qty > 0 are included.
-     */
     @GetMapping("/stock/{productId}")
     public Map<Long, Integer> getStockByProduct(@PathVariable Long productId) {
         return stockReportService.buildStockReport().stream()
@@ -39,7 +36,13 @@ public class SaleController {
     }
 
     @GetMapping
-    public List<Sale> getAll() { return saleService.findAll(); }
+    public Page<Sale> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir) {
+        return saleService.findAll(page, size, sortBy, sortDir);
+    }
 
     @GetMapping("/{id}")
     public Sale getById(@PathVariable Long id) { return saleService.findById(id); }

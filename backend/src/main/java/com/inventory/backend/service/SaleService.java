@@ -6,6 +6,9 @@ import com.inventory.backend.repository.ProductRepository;
 import com.inventory.backend.repository.SaleRepository;
 import com.inventory.backend.repository.WarehouseRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +23,10 @@ public class SaleService {
     private final WarehouseRepository warehouseRepository;
 
     @Transactional(readOnly = true)
-    public List<Sale> findAll() { return saleRepository.findAll(); }
+    public Page<Sale> findAll(int page, int size, String sortBy, String sortDir) {
+        Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+        return saleRepository.findAll(PageRequest.of(page, size, sort));
+    }
 
     @Transactional(readOnly = true)
     public Sale findById(Long id) {
@@ -30,12 +36,7 @@ public class SaleService {
 
     @Transactional
     public Sale create(Sale sale) {
-        long next = saleRepository.findAll().stream()
-                .map(Sale::getId)
-                .filter(id -> id != null)
-                .mapToLong(Long::longValue)
-                .max()
-                .orElse(0L) + 1;
+        long next = saleRepository.count() + 1;
         String invoiceNo;
         do {
             invoiceNo = String.format("INV-%03d", next++);

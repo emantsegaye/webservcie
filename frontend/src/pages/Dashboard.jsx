@@ -101,18 +101,19 @@ export default function Dashboard() {
 
   useEffect(() => {
     async function fetchAll() {
+      const extract = d => Array.isArray(d) ? d : (d?.content ?? [])
       try {
         const [p, c, s, w, sa, pu, sr] = await Promise.all([
-          fetch(`${API}/products`).then(r => r.ok ? r.json() : []),
-          fetch(`${API}/categories`).then(r => r.ok ? r.json() : []),
-          fetch(`${API}/suppliers`).then(r => r.ok ? r.json() : []),
-          fetch(`${API}/warehouses`).then(r => r.ok ? r.json() : []),
-          fetch(`${API}/sales`).then(r => r.ok ? r.json() : []),
-          fetch(`${API}/purchases`).then(r => r.ok ? r.json() : []),
+          fetch(`${API}/products?size=1000`).then(r => r.ok ? r.json() : []),
+          fetch(`${API}/categories?size=1000`).then(r => r.ok ? r.json() : []),
+          fetch(`${API}/suppliers?size=1000`).then(r => r.ok ? r.json() : []),
+          fetch(`${API}/warehouses?size=1000`).then(r => r.ok ? r.json() : []),
+          fetch(`${API}/sales?size=1000`).then(r => r.ok ? r.json() : []),
+          fetch(`${API}/purchases?size=1000`).then(r => r.ok ? r.json() : []),
           fetch(`${API}/products/stock-report`).then(r => r.ok ? r.json() : []),
         ])
-        setProducts(p); setCategories(c); setSuppliers(s)
-        setWarehouses(w); setSales(sa); setPurchases(pu); setStockRows(sr)
+        setProducts(extract(p)); setCategories(extract(c)); setSuppliers(extract(s))
+        setWarehouses(extract(w)); setSales(extract(sa)); setPurchases(extract(pu)); setStockRows(sr)
       } catch (e) {
         console.error('Dashboard fetch error', e)
       } finally {

@@ -6,6 +6,9 @@ import com.inventory.backend.repository.PurchaseRepository;
 import com.inventory.backend.repository.SupplierRepository;
 import com.inventory.backend.repository.WarehouseRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +24,10 @@ public class PurchaseService {
     private final WarehouseRepository warehouseRepository;
 
     @Transactional(readOnly = true)
-    public List<Purchase> findAll() { return purchaseRepository.findAll(); }
+    public Page<Purchase> findAll(int page, int size, String sortBy, String sortDir) {
+        Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+        return purchaseRepository.findAll(PageRequest.of(page, size, sort));
+    }
 
     @Transactional(readOnly = true)
     public Purchase findById(Long id) {
@@ -31,12 +37,7 @@ public class PurchaseService {
 
     @Transactional
     public Purchase create(Purchase purchase) {
-        long next = purchaseRepository.findAll().stream()
-                .map(Purchase::getId)
-                .filter(id -> id != null)
-                .mapToLong(Long::longValue)
-                .max()
-                .orElse(0L) + 1;
+        long next = purchaseRepository.count() + 1;
         String poNo;
         do {
             poNo = String.format("PO-%03d", next++);

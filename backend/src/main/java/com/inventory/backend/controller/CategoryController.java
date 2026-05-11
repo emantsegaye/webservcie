@@ -3,9 +3,9 @@ package com.inventory.backend.controller;
 import com.inventory.backend.entity.Category;
 import com.inventory.backend.service.CategoryService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/categories")
@@ -16,7 +16,13 @@ public class CategoryController {
     private final CategoryService categoryService;
 
     @GetMapping
-    public List<Category> getAll() { return categoryService.findAll(); }
+    public Page<Category> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir) {
+        return categoryService.findAll(page, size, sortBy, sortDir);
+    }
 
     @GetMapping("/{id}")
     public Category getById(@PathVariable Long id) { return categoryService.findById(id); }

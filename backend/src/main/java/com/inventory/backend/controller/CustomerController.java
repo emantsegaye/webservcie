@@ -3,6 +3,7 @@ package com.inventory.backend.controller;
 import com.inventory.backend.entity.Customer;
 import com.inventory.backend.service.CustomerService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -16,7 +17,13 @@ public class CustomerController {
     private final CustomerService customerService;
 
     @GetMapping
-    public List<Customer> getAll() { return customerService.findAll(); }
+    public Page<Customer> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir) {
+        return customerService.findAll(page, size, sortBy, sortDir);
+    }
 
     @GetMapping("/{id}")
     public Customer getById(@PathVariable Long id) { return customerService.findById(id); }

@@ -3,6 +3,9 @@ package com.inventory.backend.service;
 import com.inventory.backend.entity.User;
 import com.inventory.backend.repository.RoleRepository;
 import com.inventory.backend.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,8 +20,9 @@ public class UserService {
     private final RoleRepository roleRepository;
 
     @Transactional(readOnly = true)
-    public List<User> findAll() {
-        return userRepository.findAll();
+    public Page<User> findAll(int page, int size, String sortBy, String sortDir) {
+        Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+        return userRepository.findAll(PageRequest.of(page, size, sort));
     }
 
     @Transactional(readOnly = true)
@@ -45,7 +49,6 @@ public class UserService {
         existing.setPermissions(updated.getPermissions());
         existing.setGender(updated.getGender());
         existing.setPhone(updated.getPhone());
-        // Resolve role from DB to get a managed entity
         if (updated.getRole() != null && updated.getRole().getId() != null) {
             existing.setRole(roleRepository.findById(updated.getRole().getId()).orElse(null));
         } else {
@@ -77,9 +80,7 @@ public class UserService {
         userRepository.save(user);
     }
 
-    public void delete(Long id) {
-        userRepository.deleteById(id);
-    }
+    public void delete(Long id) { userRepository.deleteById(id); }
 
     private void resolveRole(User user) {
         if (user.getRole() != null && user.getRole().getId() != null) {
@@ -87,3 +88,4 @@ public class UserService {
         }
     }
 }
+

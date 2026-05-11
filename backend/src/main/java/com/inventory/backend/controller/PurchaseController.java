@@ -3,6 +3,7 @@ package com.inventory.backend.controller;
 import com.inventory.backend.entity.Purchase;
 import com.inventory.backend.service.PurchaseService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -16,7 +17,13 @@ public class PurchaseController {
     private final PurchaseService purchaseService;
 
     @GetMapping
-    public List<Purchase> getAll() { return purchaseService.findAll(); }
+    public Page<Purchase> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir) {
+        return purchaseService.findAll(page, size, sortBy, sortDir);
+    }
 
     @GetMapping("/{id}")
     public Purchase getById(@PathVariable Long id) { return purchaseService.findById(id); }
